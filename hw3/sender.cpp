@@ -122,7 +122,7 @@ int main(int argc, char *argv[]) {
         queue.push_back({.sgmt = sgmt});
     }
     close(file_fd);
-    cerr << "queue.size() = " << queue.size() << endl;
+    // cerr << "queue.size() = " << queue.size() << endl;
 
     State state = State::kSlowStart;
     double cwnd = 1;
