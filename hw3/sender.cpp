@@ -146,7 +146,7 @@ int main(int argc, char *argv[]) {
             exit(1);
         }
         int elasped = (now.tv_sec - timer.tv_sec) * 1000 +
-                      (now.tv_usec - now.tv_usec) / 1000;
+                      (now.tv_usec - timer.tv_usec) / 1000;
         int ready = 0;
         if (elasped < TIMEOUT_MILLISECONDS) {
             if ((ready = poll(pollfds, 1, TIMEOUT_MILLISECONDS - elasped)) <
@@ -169,6 +169,7 @@ int main(int argc, char *argv[]) {
                 perror("gettimeofday");
                 exit(1);
             }
+            continue;
         }
 
         recvfrom(sock_fd, &sgmt, sizeof(sgmt), 0, (struct sockaddr *)&recv_addr,
