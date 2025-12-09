@@ -167,7 +167,7 @@ int main(int argc, char *argv[]) {
                 bzero(buf, sizeof(buf[0]) * MAX_SEG_BUF_SIZE);
             }
         } else {
-            printf("recv\tdata\t#%d\t(out of order , sack-ed)\n",
+            printf("recv\tdata\t#%d\t(out of order, sack-ed)\n",
                    recv_sgmt.head.seqNumber);
             memcpy(buf + (recv_sgmt.head.seqNumber - buf_base), &recv_sgmt,
                    sizeof(recv_sgmt));
