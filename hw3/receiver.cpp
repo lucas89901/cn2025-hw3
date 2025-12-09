@@ -1,11 +1,12 @@
-#include <iostream>
-#include <cstdio>
-#include <ctime>
-#include <cstdlib>
-#include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <sys/socket.h>
+
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <ctime>
+#include <iostream>
 
 #include <zlib.h>
 
@@ -13,22 +14,23 @@
 
 using namespace std;
 
-void setIP(char *dst, char *src){
-    if(strcmp(src, "0.0.0.0") == 0 || strcmp(src, "local") == 0 || strcmp(src, "localhost") == 0){
+void setIP(char *dst, char *src) {
+    if (strcmp(src, "0.0.0.0") == 0 || strcmp(src, "local") == 0 ||
+        strcmp(src, "localhost") == 0) {
         sscanf("127.0.0.1", "%s", dst);
-    }
-    else{
+    } else {
         sscanf(src, "%s", dst);
     }
     return;
 }
 
-
 // ./receiver <recv_ip> <recv_port> <agent_ip> <agent_port> <dst_filepath>
 int main(int argc, char *argv[]) {
     // parse arguments
     if (argc != 6) {
-        cerr << "Usage: " << argv[0] << " <recv_ip> <recv_port> <agent_ip> <agent_port> <dst_filepath>" << endl;
+        cerr << "Usage: " << argv[0]
+             << " <recv_ip> <recv_port> <agent_ip> <agent_port> <dst_filepath>"
+             << endl;
         exit(1);
     }
 
@@ -56,15 +58,17 @@ int main(int argc, char *argv[]) {
     addr.sin_family = AF_INET;
     addr.sin_port = htons(recv_port);
     addr.sin_addr.s_addr = inet_addr(recv_ip);
-    memset(addr.sin_zero, '\0', sizeof(addr.sin_zero));    
+    memset(addr.sin_zero, '\0', sizeof(addr.sin_zero));
     bind(sock_fd, (struct sockaddr *)&addr, sizeof(addr));
-    
+
     // receive a segment! (do the logging on your own)
     socklen_t recv_addr_sz;
     segment recv_sgmt{};
-    recvfrom(sock_fd, &recv_sgmt, sizeof(recv_sgmt), 0, (struct sockaddr *)&recv_addr, &recv_addr_sz);
+    recvfrom(sock_fd, &recv_sgmt, sizeof(recv_sgmt), 0,
+             (struct sockaddr *)&recv_addr, &recv_addr_sz);
 
-    cerr << "get data: " << string(recv_sgmt.data, recv_sgmt.head.length) << endl;
+    cerr << "get data: " << string(recv_sgmt.data, recv_sgmt.head.length)
+         << endl;
 
     // send a segment!
     segment sgmt{};
@@ -72,5 +76,6 @@ int main(int argc, char *argv[]) {
     sgmt.head.ackNumber = recv_sgmt.head.seqNumber;
     sgmt.head.sackNumber = recv_sgmt.head.seqNumber;
 
-    sendto(sock_fd, &sgmt, sizeof(sgmt), 0, (struct sockaddr *)&recv_addr, sizeof(sockaddr));
+    sendto(sock_fd, &sgmt, sizeof(sgmt), 0, (struct sockaddr *)&recv_addr,
+           sizeof(sockaddr));
 }
