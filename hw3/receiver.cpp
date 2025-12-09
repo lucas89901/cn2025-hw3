@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
     int base = 1;
 
     int file_fd;
-    if ((file_fd = open(argv[5], O_WRONLY | O_CREAT, 0666)) < 0) {
+    if ((file_fd = creat(argv[5], 0666)) < 0) {
         perror("open");
         return 1;
     }
