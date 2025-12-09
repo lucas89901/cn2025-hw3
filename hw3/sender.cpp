@@ -59,6 +59,7 @@ void SendNew(int sock_fd, list<SenderSegment> &queue, sockaddr *dest_addr,
     bool send = false;
     auto it = queue.begin();
     for (int i = 0; i < cwnd && it != queue.end(); ++i, ++it) {
+        // cerr << it->sgmt.head.seqNumber << endl;
         if (it == wnd_end) {
             send = true;
         }
@@ -67,6 +68,8 @@ void SendNew(int sock_fd, list<SenderSegment> &queue, sockaddr *dest_addr,
         }
     }
     wnd_end = it;
+    // cerr << "wnd_end->sgmt.head.seqNumber = " << wnd_end->sgmt.head.seqNumber
+    //      << endl;
 }
 
 // ./sender <send_ip> <send_port> <agent_ip> <agent_port> <src_filepath>
@@ -175,8 +178,8 @@ int main(int argc, char *argv[]) {
         if (sgmt.head.ackNumber < queue.front().sgmt.head.seqNumber) {
             ++dup_ack;
 
-            auto sacked =
-                find_if(queue.begin(), wnd_end, [&](const SenderSegment &x) {
+            auto sacked = find_if(
+                queue.begin(), queue.end(), [&](const SenderSegment &x) {
                     return x.sgmt.head.seqNumber == sgmt.head.sackNumber;
                 });
             if (sacked != queue.end()) {
@@ -190,13 +193,6 @@ int main(int argc, char *argv[]) {
         } else {
             dup_ack = 0;
 
-            auto sacked =
-                find_if(queue.begin(), wnd_end, [&](const SenderSegment &x) {
-                    return x.sgmt.head.seqNumber == sgmt.head.sackNumber;
-                });
-            if (sacked != queue.end()) {
-                queue.erase(sacked);
-            }
             while (!queue.empty() &&
                    queue.front().sgmt.head.seqNumber <= sgmt.head.ackNumber) {
                 queue.pop_front();
