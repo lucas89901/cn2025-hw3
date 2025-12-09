@@ -4,6 +4,6 @@ agent
 crc32
 sha256
 
-input.bin
-output.bin
+*.bin
+*log.txt
 
